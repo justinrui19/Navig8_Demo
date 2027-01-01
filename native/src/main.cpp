@@ -1,6 +1,7 @@
 #include "detector.hpp"
 #include "camera.hpp"
 #include "recorder.hpp"
+#include "haptics.hpp"
 #include <opencv2/highgui/highgui.hpp>
 #include <opencv2/imgproc.hpp>
 #include <arpa/inet.h>
@@ -57,9 +58,12 @@ class Server {
 };
 int main(int argc,char**argv){
  signal(SIGINT,stop);signal(SIGTERM,stop);signal(SIGPIPE,SIG_IGN);
- std::string root=".",fixture,output,batch,image_dir;int repeat=1,port=9000;bool no_camera=false,field_mode=false;
- for(int i=1;i<argc;i++){std::string a=argv[i];if(a=="--root"&&i+1<argc)root=argv[++i];else if(a=="--fixture"&&i+1<argc)fixture=argv[++i];else if(a=="--batch"&&i+1<argc)batch=argv[++i];else if(a=="--image-dir"&&i+1<argc)image_dir=argv[++i];else if(a=="--output"&&i+1<argc)output=argv[++i];else if(a=="--repeat"&&i+1<argc)repeat=std::max(1,atoi(argv[++i]));else if(a=="--port"&&i+1<argc)port=atoi(argv[++i]);else if(a=="--no-camera")no_camera=true;else if(a=="--field")field_mode=true;else{std::cerr<<"Unknown argument "<<a<<std::endl;return 2;}}
+ std::string root=".",fixture,output,batch,image_dir;int repeat=1,port=9000;bool no_camera=false,field_mode=false,motor_test=false,motor_stop=false;
+ for(int i=1;i<argc;i++){std::string a=argv[i];if(a=="--root"&&i+1<argc)root=argv[++i];else if(a=="--fixture"&&i+1<argc)fixture=argv[++i];else if(a=="--batch"&&i+1<argc)batch=argv[++i];else if(a=="--image-dir"&&i+1<argc)image_dir=argv[++i];else if(a=="--output"&&i+1<argc)output=argv[++i];else if(a=="--repeat"&&i+1<argc)repeat=std::max(1,atoi(argv[++i]));else if(a=="--port"&&i+1<argc)port=atoi(argv[++i]);else if(a=="--no-camera")no_camera=true;else if(a=="--field")field_mode=true;else if(a=="--test-motors")motor_test=true;else if(a=="--stop-motors")motor_stop=true;else{std::cerr<<"Unknown argument "<<a<<std::endl;return 2;}}
  try{
+  json haptic_config=json::object();{std::ifstream f(root+"/haptics.json");if(f)f>>haptic_config;}
+  if(motor_test)return test_motors(haptic_config);
+  if(motor_stop)return stop_motors(haptic_config);
   json manifest=load(root+"/model.json");Detector detector(root+"/model.rknn",manifest);json calibration=json::object();{std::ifstream f(root+"/calibration.json");if(f)f>>calibration;}Policy policy(calibration);
   if(!batch.empty()){
    if(output.empty())throw std::runtime_error("Batch mode requires --output");
@@ -87,7 +91,7 @@ int main(int argc,char**argv){
   std::string session=(field_mode?"field-"+boot+"-":"")+std::to_string(now_us());Server server(port);std::mutex fm;std::condition_variable cv;std::optional<Frame> latest;std::atomic<int> source{0};std::atomic<uint64_t> generation{0};std::string asset,asset_identifier;std::mutex source_mutex;
   json assets=json::array();{std::ifstream f(root+"/assets.json");if(f)f>>assets;}
   bool metric_enabled=!field_mode||field.value("ranging_mode",std::string("advisory"))=="fixed_mount";
-  json hello_message={{"kind","hello"},{"protocol_version",1},{"session_id",session},{"board","Luckfox Pico Max / RV1106"},{"camera_available",!no_camera},{"model",detector.describe()},{"assets",assets},{"calibration",calibration},{"ranging_mode",metric_enabled?"fixed_mount":"advisory"},{"field_mode",field_mode},{"simulation_only",true}};
+  json hello_message={{"kind","hello"},{"protocol_version",1},{"session_id",session},{"board","Luckfox Pico Max / RV1106"},{"camera_available",!no_camera},{"model",detector.describe()},{"assets",assets},{"calibration",calibration},{"ranging_mode",metric_enabled?"fixed_mount":"advisory"},{"field_mode",field_mode},{"simulation_only",!haptic_config.value("enabled",false)}};
   hello_message["encoder"]={{"codec","h264"},{"width",960},{"height",540},{"fps",25},{"bitrate_kbps",field_mode?std::clamp(field.value("video_bitrate_kbps",1024),512,2048):2048},{"gop",25}};
   hello_message["recorder_layout_version"]=2;
   if(field_mode)hello_message["field_recording_settings"]=field;
@@ -97,10 +101,11 @@ int main(int argc,char**argv){
   auto send_locked=[&](json h,std::vector<uint8_t>b){h["session_id"]=session;h["source"]=source==0?"live":"board-image";h["source_generation"]=generation.load();server.send(std::move(h),std::move(b));};
   auto packet=[&](json h,std::vector<uint8_t>b){std::lock_guard<std::mutex>l(source_mutex);if(h.value("kind","")=="video"&&source!=0)return;send_locked(std::move(h),std::move(b));};
   if(!no_camera)camera.reset(new Camera(960,540,[&](Frame f){std::lock_guard<std::mutex>l(fm);latest=std::move(f);cv.notify_one();},packet,detector.dma_camera(),field_mode?std::clamp(field.value("video_bitrate_kbps",1024),512,2048):2048));
+  Haptics motors(haptic_config);
   auto hello=[&]{server.send(hello_message);if(camera)camera->keyframe();};server.on_connect=hello;server.start();
   std::thread worker([&]{uint64_t seen_generation=~uint64_t(0),image_id=0;int64_t last_stats=now_us();unsigned count=0;double sum=0;
    while(alive){try{
-    if(generation!=seen_generation){policy.reset();seen_generation=generation;}
+    if(generation!=seen_generation){policy.reset();motors.quiet();seen_generation=generation;}
     Frame frame;std::vector<uint8_t> image_bytes;std::string current_asset;
     if(source==0){std::unique_lock<std::mutex>l(fm);cv.wait_for(l,std::chrono::milliseconds(200),[&]{return latest.has_value()||!alive;});if(!latest)continue;frame=std::move(*latest);latest.reset();}
     else{std::lock_guard<std::mutex>l(source_mutex);current_asset=asset_identifier;if(asset.empty()){usleep(100000);continue;}cv::Mat bgr=cv::imread(root+"/assets/"+asset);if(bgr.empty())throw std::runtime_error("Cannot decode registered asset");cv::cvtColor(bgr,frame.pixels,cv::COLOR_BGR2RGB);frame.rgb=true;frame.id=++image_id;frame.pts=frame.dequeue_pts=now_us();image_bytes=read_bytes(root+"/assets/"+asset);}
@@ -113,6 +118,9 @@ int main(int argc,char**argv){
     std::unique_lock<std::mutex>publish_lock(source_mutex);
     if(generation!=seen_generation)continue;
     auto result=policy.step(ds,frame.pts,image_width,image_height,source==0&&metric_enabled);auto done=now_us();
+    // Only the live camera moves the motors. A test image says nothing about the wearer's surroundings.
+    if(source==0)motors.request(result["haptics"]);
+    result["haptic_output"]=motors.status();result["simulation_only"]=!motors.ready();
     result["kind"]="state";result["frame_id"]=frame.id;result["capture_pts_us"]=frame.pts;result["decision_pts_us"]=done;result["timestamp_source"]=frame.timestamp_source;result["width"]=image_width;result["height"]=image_height;result["asset_id"]=current_asset;result["preprocessing"]=detector.preprocessing_report();
     if(recorder)result["field_recording"]=recorder->status();
     result["timings"]={{"inference_ms",detector.inference_ms},{"preprocess_ms",detector.preprocess_ms},{"queue_wait_ms",(begin-frame.dequeue_pts)/1000.},{"color_ms",(color_done-begin)/1000.},{"postprocess_ms",detector.postprocess_ms},{"capture_to_decision_ms",(done-frame.pts)/1000.}};

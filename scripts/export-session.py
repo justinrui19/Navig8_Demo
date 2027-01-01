@@ -75,7 +75,7 @@ def render(frame,header,state,model,timeline_pts=None):
         d.text((left+18,605),reason,font=font(15,True),fill='#30303a')
         d.text((left+18,635),'Range unavailable' if c.get('band')=='unknown' else c.get('band','').title(),font=font(11),fill='#777783')
         if c.get('band')=='near' and c.get('range_available') is False:d.text((left+18,655),'Range unavailable',font=font(11),fill='#777783')
-        d.text((left+18,702),'Simulation only',font=font(11),fill='#777783')
+        d.text((left+18,702),'Motor driven' if valid and state.get('haptic_output',{}).get(side,{}).get('state') in ('ready','uncalibrated') else 'Simulation only',font=font(11),fill='#777783')
     d.text((228,770),'SC3336 → native C++ → INT8 RKNN → tracking → haptic policy',font=font(17),fill='#454551')
     timings=state.get('timings',{}) if valid else {};metric=f"{timings.get('inference_ms',0):.1f} ms inference  ·  {timings.get('capture_to_decision_ms',0):.1f} ms capture-to-decision" if valid else 'Perception unavailable'
     d.text((228,805),metric,font=font(15),fill='#6b6b78')

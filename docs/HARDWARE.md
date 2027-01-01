@@ -24,17 +24,20 @@
 | IP5306 `OUT` | Slide switch |
 | Slide switch | Board pin 39, and `VIN` on both DRV2605L drivers |
 | Ground bus | IP5306 `GND`, board pin 8, and `GND` on both DRV2605L drivers |
-| Board pins 9 and 10 | I²C lines of the first DRV2605L |
-| Board pins 25 and 26 | I²C lines of the second DRV2605L |
+| Board pin 10 (`GPIO1_D3`) | Left driver `SCL` |
+| Board pin 9 (`GPIO1_D2`) | Left driver `SDA` |
+| Board pin 25 (`GPIO2_A1`) | Right driver `SCL` |
+| Board pin 26 (`GPIO2_A2`) | Right driver `SDA` |
 | Each DRV2605L output | One LRA motor |
 | SC3336 ribbon cable | Board camera connector |
 
-Each DRV2605L has its own I²C pair because the chip has a fixed address and two cannot share one bus.
+Each DRV2605L has its own pair of pins because the chip has a fixed address and two cannot share one bus. Swapping `SCL` and `SDA` on a driver does no harm: the software tries both ways round.
 
 Before connecting the batteries:
 
 - Check that both cells are at the same voltage. Cells at different voltages push current into each other when joined in parallel.
 - Check polarity at the IP5306 `BAT` and `GND` pads.
+- Check the voltage on `SCL` and `SDA`. The DRV2605L breakout pulls both lines up to its `VIN`, and its maker recommends powering `VIN` at the logic level of the connected board. In this wiring `VIN` is the boosted output, about 5 V. Supplying both `VIN` pins from the board's 3.3 V output (pin 36) instead keeps the lines at 3.3 V.
 - Turn the slide switch off before connecting the board's own USB-C port, so the two supplies do not feed each other.
 
 ## Board software environment
@@ -48,6 +51,30 @@ Before connecting the batteries:
 
 The application runs from the SD card and does not replace firmware or system libraries.
 
-## Haptic output
+## Vibration motors
 
-The application calculates a strength and pulse pattern for the left and right channels and sends them with each decision. The viewer displays them. Sending those values to the DRV2605L drivers over I²C is not implemented in this release.
+The board application drives each motor through its DRV2605L. The left and right sides run separately, so a fault on one does not stop the other.
+
+| Step | What happens |
+| --- | --- |
+| Start | Each driver is identified and then calibrates itself to its motor. Both motors vibrate for about a second. |
+| Warning | The driver receives the strength of each pulse and holds the motor at its natural frequency. |
+| Every second | The application checks that the driver has not reset, overheated or short-circuited. After a fault it sets the driver up again. |
+| No new decision for half a second | The motor stops. |
+| Application exit or crash | The motors are switched off. |
+
+Only the live camera moves the motors. Test images and recordings do not.
+
+I²C runs in software on ordinary GPIO pins because pins 25 and 26 have no hardware I²C controller. No device tree change is needed. Pins 9 and 10 can also be used by the board's I2C3 controller, which is off by default and must stay off in `luckfox-config`.
+
+### Settings
+
+`config/haptics.json` sets the pins and the motor's electrical limits:
+
+| Setting | Supplied value | Meaning |
+| --- | --- | --- |
+| `rated_voltage_rms` | 1.8 V | Voltage at full strength |
+| `overdrive_voltage_peak` | 2.6 V | Highest voltage allowed while a pulse starts or stops |
+| `resonance_hz` | 200 Hz | Starting estimate of the motor's natural frequency |
+
+The supplied values are cautious ones for small coin-shaped LRA motors. Replace them with the values from your motor's datasheet. Set `enabled` to `false` to turn the motors off.

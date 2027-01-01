@@ -5,7 +5,7 @@ ulimit -c 0
 bundle=/mnt/sdcard/navig8/current
 runtime=/tmp/navig8
 mode=${1:-}
-if [ -n "$mode" ] && [ "$mode" != --field ]; then echo 'Unsupported runner mode'; exit 2; fi
+if [ -n "$mode" ] && [ "$mode" != --field ] && [ "$mode" != --test-motors ]; then echo 'Unsupported runner mode'; exit 2; fi
 cd "$bundle"
 if [ -f SHA256SUMS ]; then sha256sum -c SHA256SUMS >/dev/null; fi
 mkdir -p "$runtime/lib"
@@ -35,7 +35,11 @@ release_inherited_stock_socket() {
 }
 cleanup() {
  trap - EXIT INT TERM
- if [ -n "$child" ]; then kill "$child" 2>/dev/null || true; wait "$child" 2>/dev/null || true; fi
+ if [ -n "$child" ]; then
+  kill "$child" 2>/dev/null || true; wait "$child" 2>/dev/null || true
+  # A motor driver keeps vibrating at its last setting if the application crashes.
+  LD_LIBRARY_PATH="$runtime/lib:/oem/usr/lib:/usr/lib:/lib" "$runtime/navig8" --root "$bundle" --stop-motors >>"$runtime/app.log" 2>&1 || true
+ fi
  if [ "$restore" = 1 ] && ! pidof rkipc >/dev/null; then
   release_inherited_stock_socket
   LD_LIBRARY_PATH=/oem/usr/lib:/usr/lib:/lib /oem/usr/bin/rkipc -a /oem/usr/share/iqfiles >"$runtime/stock-camera.log" 2>&1 </dev/null &
@@ -47,6 +51,10 @@ cp "$bundle/navig8" "$runtime/navig8"
 cp "$bundle/lib/librknnmrt.so" "$runtime/lib/librknnmrt.so"
 if [ -f "$bundle/lib/librga.so" ]; then cp "$bundle/lib/librga.so" "$runtime/lib/librga.so"; fi
 chmod 755 "$runtime/navig8"
+if [ "$mode" = --test-motors ]; then
+ LD_LIBRARY_PATH="$runtime/lib:/oem/usr/lib:/usr/lib:/lib" "$runtime/navig8" --root "$bundle" --test-motors
+ exit
+fi
 if pidof rkipc >/dev/null; then restore=1; kill $(pidof rkipc); sleep 2; fi
 if [ "$mode" = --field ]; then
  LD_LIBRARY_PATH="$runtime/lib:/oem/usr/lib:/usr/lib:/lib" "$runtime/navig8" --root "$bundle" --field >"$runtime/app.log" 2>&1 &

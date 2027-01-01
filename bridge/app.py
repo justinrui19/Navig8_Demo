@@ -81,7 +81,7 @@ class Bridge:
             starting=self.starting, packet_age_ms=round((time.monotonic()-self.last_packet)*1000) if self.last_packet else None,
             device_connection_paused=not self.device_enabled,
             playback=self.playback.status() if self.playback else None,
-            simulation_only=True, inference_location='Luckfox RV1106', calibration_ready=(ROOT/'config/calibration.json').exists())
+            simulation_only=(self.state or {}).get('simulation_only',True), inference_location='Luckfox RV1106', calibration_ready=(ROOT/'config/calibration.json').exists())
 
     async def command(self, message):
         if self.writer:

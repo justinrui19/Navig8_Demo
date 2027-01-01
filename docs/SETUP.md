@@ -56,6 +56,19 @@ To stop the application:
 python scripts/deploy-board.py --stop
 ```
 
+## Test the motors
+
+With the application installed and stopped, run:
+
+```bash
+python scripts/deploy-board.py --stop
+python scripts/deploy-board.py --test-motors
+```
+
+The left motor calibrates and plays three pulses, from weak to strong, and then the right motor does the same. If the sides are reversed, swap `left` and `right` in `config/haptics.json` and install again. The pins and motor settings are described in [HARDWARE.md](HARDWARE.md#vibration-motors).
+
+While the application runs, the device panel in the viewer shows the state of each motor.
+
 ## Record a walk without a computer
 
 With the board connected, enable recording at power-on:
@@ -102,5 +115,8 @@ npx pnpm@10 run build
 | `adb devices` is empty | Use a USB cable that carries data, and connect directly to the computer |
 | `Unexpected board identity` | Another device is attached; set `NAVIG8_SERIAL` |
 | Viewer stays on "Device offline" | Read `/tmp/navig8/app.log` on the board with `adb shell` |
+| `The driver did not answer` | Check power, ground, `SCL` and `SDA` on that side's DRV2605L |
+| `The pins are assigned to another function` | Turn off I2C3 in `luckfox-config` on the board |
+| `Calibration failed` | Check the two motor wires, and the motor values in `config/haptics.json` |
 | Video is blank | Use a current version of Chrome or Edge |
 | `address already in use` | Another program uses port 8765; add `--port 8770` |

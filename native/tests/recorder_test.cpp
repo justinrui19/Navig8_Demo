@@ -32,9 +32,11 @@ int main(){char path[]="/tmp/navig8-recorder-test-XXXXXX";auto*made=mkdtemp(path
    recorder.push(video,{0,0,0,1,0x65});
    for(int n=0;n<100&&recorder.status()["state"]!="recording";n++)std::this_thread::sleep_for(std::chrono::milliseconds(5));
    std::this_thread::sleep_for(std::chrono::milliseconds(10030));
-   auto delta=video;delta["keyframe"]=false;recorder.push(delta,{0,0,0,1,0x41});recorder.push(video,{0,0,0,1,0x65});recorder.stop();
+   auto delta=video;delta["keyframe"]=false;recorder.push(delta,{0,0,0,1,0x41});recorder.push(video,{0,0,0,1,0x65});
+   recorder.push({{"kind","state"},{"source","live"},{"capture_pts_us",1000000},{"simulation_only",false}},{});recorder.stop();
    std::ifstream first(root+"/rotation-1/manifest.json"),second(root+"/rotation-2/manifest.json");json a,b;first>>a;second>>b;
    expect(a["video_frames"]==2&&b["video_frames"]==1&&a["stop_reason"]=="segment_boundary"&&a["complete"]==true&&b["complete"]==true,"segment rotation cut before a keyframe or lost a frame");
+   expect(a["simulation_only"]==true&&b["simulation_only"]==false,"recording does not say whether the motors were driven");
   }
   {
    SessionRecorder recorder(root,"overflow",hello,config);recorder.push(video,{0,0,0,1,0x65});

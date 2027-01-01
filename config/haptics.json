@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "left": {"scl": "GPIO1_D3", "sda": "GPIO1_D2"},
+  "right": {"scl": "GPIO2_A1", "sda": "GPIO2_A2"},
+  "motor": {
+    "rated_voltage_rms": 1.8,
+    "overdrive_voltage_peak": 2.6,
+    "resonance_hz": 200
+  }
+}

@@ -44,7 +44,7 @@ def prepare(action):
         rate=int(config['video_bitrate_kbps'])*1000/8+40000
         return {'armed':True,'boot_tested':False,'estimated_minutes':round(usable/rate/60,1),
             'free_bytes':available['free_bytes'],'message':'Recording starts at the next power-on.',
-            'ranging_mode':config['ranging_mode'],'init_sha256':digest,'simulation_only':True}
+            'ranging_mode':config['ranging_mode'],'init_sha256':digest}
     config['enabled']=False
     (ROOT/'config/field.json').write_text(json.dumps(config,indent=2)+'\n')
     adb('push',str(ROOT/'config/field.json'),'/mnt/sdcard/navig8/current/field.json')

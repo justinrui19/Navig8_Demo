@@ -51,7 +51,7 @@ done'''
         row['manifest_raw']=raw
         row['session_id']=session;result.append(row)
     free=adb('shell',"df -k /mnt/sdcard | tail -1 | awk '{print $4}'").strip()
-    return {'segments':result,'unreadable_segments':unreadable,'free_bytes':int(free)*1024,'simulation_only':True}
+    return {'segments':result,'unreadable_segments':unreadable,'free_bytes':int(free)*1024}
 
 
 def import_segments(segments:list[dict],destination:Path,progress=None):
@@ -136,7 +136,7 @@ def import_segments(segments:list[dict],destination:Path,progress=None):
             'model':index['metadata'].get('model'),'calibration':index['metadata'].get('calibration'),
             'ranging_mode':next(iter(calibration_modes)),'segments':receipts,
             'video_frames':index['video_frames'],'decision_frames':index['decision_frames'],
-            'session_sha256':sha256(combined),'simulation_only':True,
+            'session_sha256':sha256(combined),'simulation_only':all(row['manifest'].get('simulation_only',True) for row in ordered),
             'provenance':'Actual on-device video and saved perception; no host obstacle inference. Original device files retained locally and on SD.'}
         combined.rename(folder/'session.n8')
         (folder/'manifest.json').write_text(json.dumps(result,indent=2))

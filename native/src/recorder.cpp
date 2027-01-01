@@ -28,7 +28,7 @@ static void manifest(const std::string& path,const json& value){
 }
 SessionRecorder::SessionRecorder(std::string directory_path,std::string session_id,json hello,json settings):root(std::move(directory_path)),session(std::move(session_id)),metadata(std::move(hello)),config(std::move(settings)){
  queue_limit=std::clamp(config.value("queue_mib",4),1,8)*1024*1024;
- health={{"enabled",true},{"state","waiting_for_keyframe"},{"session_id",session},{"segments",0},{"bytes_written",0},{"simulation_only",true}};
+ health={{"enabled",true},{"state","waiting_for_keyframe"},{"session_id",session},{"segments",0},{"bytes_written",0}};
  directory(root);thread=std::thread([this]{loop();});
 }
 SessionRecorder::~SessionRecorder(){stop();}
@@ -87,7 +87,7 @@ void SessionRecorder::loop(){
    }
    packet(item.stamp,item.header,item.payload);
    if(kind=="video")current["video_frames"]=current.value("video_frames",0)+1;
-   if(kind=="state")current["decision_frames"]=current.value("decision_frames",0)+1;
+   if(kind=="state"){current["decision_frames"]=current.value("decision_frames",0)+1;if(!item.header.value("simulation_only",true))current["simulation_only"]=false;}
    if(item.stamp-last_sync>=2000000){if(fsync(fd))throw std::runtime_error("Recording flush failed");manifest(folder+"/manifest.json",current);last_sync=item.stamp;publish("recording");}
   }
   std::string reason;{std::lock_guard<std::mutex> lock(mutex);reason=stop_reason;}

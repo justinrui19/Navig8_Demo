@@ -7,6 +7,5 @@
   "reserve_mib": 100,
   "max_total_mib": 256,
   "max_minutes": 90,
-  "video_bitrate_kbps": 1024,
-  "simulation_only": true
+  "video_bitrate_kbps": 1024
 }

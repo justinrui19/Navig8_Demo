@@ -36,6 +36,7 @@ def package():
     shutil.copy2(ROOT / 'model/model.json', dst / 'model.json')
     shutil.copy2(ROOT / 'config/calibration.json', dst / 'calibration.json')
     shutil.copy2(ROOT / 'config/field.json', dst / 'field.json')
+    shutil.copy2(ROOT / 'config/haptics.json', dst / 'haptics.json')
     shutil.copy2(ROOT / 'scripts/board-runner.sh', dst / 'runner.sh')
     shutil.copy2(ROOT / 'external/rknn_model_zoo/examples/yolov5/model/bus.jpg', dst / 'assets/bus.jpg')
     (dst / 'assets.json').write_text(json.dumps([dict(id='reference-bus', file='bus.jpg', name='Street with bus', type='image',
@@ -44,7 +45,7 @@ def package():
     # Calibration and field settings are updated in place on the board.
     mutable = ['calibration.json', 'field.json']
     (dst / 'bundle.json').write_text(json.dumps({'files': hashes, 'mutable': mutable,
-        'features': ['field-recorder-v1'], 'simulation_only': True}, indent=2))
+        'features': ['field-recorder-v1', 'motor-output-v1']}, indent=2))
     (dst / 'SHA256SUMS').write_text(''.join(f'{digest}  {name}\n' for name, digest in sorted(hashes.items())
         if name not in mutable), newline='\n')
     total = sum(p.stat().st_size for p in dst.rglob('*') if p.is_file())
