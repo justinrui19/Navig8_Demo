@@ -1,0 +1,15 @@
+# Downloaded or generated
+external/
+build/
+data/
+exports/
+tools/
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+recordings/*
+!recordings/outdoor-walk/
+!recordings/indoor-distance/
+*.log
+.DS_Store

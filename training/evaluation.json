@@ -1,0 +1,27 @@
+{
+  "version": "navig8-evaluation-v1",
+  "frozen_before": "refined-model validation and final held-out test",
+  "iou_threshold": 0.5,
+  "max_detections_per_image": 50,
+  "box_extent": "Clip predictions to normalized source-image bounds for scoring, after native NMS",
+  "reports": ["complete_image_set", "prominent_image_objects", "pole_width_bands"],
+  "prominent_image_objects": {
+    "coordinate_reference": "480-pixel longest image side, preserving aspect ratio",
+    "person": {"min_width": 16, "min_height": 48},
+    "vehicle": {"min_width": 48, "min_height": 24},
+    "cycle": {"min_width": 20, "min_height": 32},
+    "pole_bollard": {"min_width": 4, "min_height": 32},
+    "barrier": {"min_width": 12, "min_height": 20},
+    "bin": {"min_width": 12, "min_height": 20},
+    "bench": {"min_width": 32, "min_height": 16},
+    "chair": {"min_width": 24, "min_height": 32},
+    "crosswalk": {"min_width": 96, "min_height": 16}
+  },
+  "pole_width_bands": [[0, 2], [2, 4], [4, 8], [8, 16], [16, 100000]],
+  "notes": [
+    "Image size is not a calibrated distance measurement.",
+    "No automatic claims about daylight, occlusion, or physical near range are made from these labels.",
+    "Retain complete-set results alongside size-conditioned results.",
+    "Select confidence thresholds on validation only; freeze model and thresholds before final test."
+  ]
+}

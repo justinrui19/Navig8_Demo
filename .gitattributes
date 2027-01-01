@@ -1,0 +1,7 @@
+* text=auto
+*.sh text eol=lf
+scripts/S99navig8 text eol=lf
+*.n8 binary
+*.rknn binary
+*.png binary
+ui/dist/** -diff

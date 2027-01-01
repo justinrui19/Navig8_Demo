@@ -1,0 +1,14 @@
+# Conservative Linux/Python 3.10 environment for the board's proven runtime.
+# Install torch==1.13.1+cpu separately from the official PyTorch CPU index.
+numpy==1.23.5
+protobuf==3.20.3
+psutil==5.9.8
+ruamel.yaml==0.17.21
+scipy==1.10.1
+tqdm==4.66.5
+opencv-python==4.8.1.78
+fast-histogram==0.11
+onnx==1.14.1
+onnxoptimizer==0.3.8
+onnxruntime==1.16.0
+tensorflow==2.8.0

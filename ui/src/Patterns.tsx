@@ -1,0 +1,2 @@
+export function Board(){return <div className="checkerboard">{Array.from({length:70},(_,i)=><div key={i} style={{background:(Math.floor(i/10)+i%10)%2?'#fff':'#000'}}/>)}</div>;}
+export function Checkerboard(){return <div className="pattern-page"><h1>Camera calibration</h1><p>9 × 6 inner corners · 10 × 7 squares. Measure a square on your screen, then capture varied camera poses in Navig8.</p><Board/><p>Keep the whole checkerboard visible with a white margin. Keep focus sharp.</p></div>;}

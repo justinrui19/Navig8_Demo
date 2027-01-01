@@ -1,0 +1,8 @@
+set(CMAKE_SYSTEM_NAME Linux)
+set(CMAKE_SYSTEM_PROCESSOR arm)
+if(NOT DEFINED ENV{LUCKFOX_SDK_PATH})
+ message(FATAL_ERROR "Set LUCKFOX_SDK_PATH to the Luckfox Pico SDK, or use scripts/build-native.sh")
+endif()
+set(PREFIX "$ENV{LUCKFOX_SDK_PATH}/tools/linux/toolchain/arm-rockchip830-linux-uclibcgnueabihf/bin/arm-rockchip830-linux-uclibcgnueabihf-")
+set(CMAKE_C_COMPILER "${PREFIX}gcc")
+set(CMAKE_CXX_COMPILER "${PREFIX}g++")

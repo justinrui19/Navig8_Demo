@@ -1,0 +1,105 @@
+{
+  "id": "small-relu-bollards-v5-640-int8",
+  "name": "Navig8 Small ReLU v5 \u00b7 640 INT8",
+  "format": "yolov5_sigmoid_nhwc",
+  "input_size": 640,
+  "padding": 114,
+  "labels": [
+    "person",
+    "vehicle",
+    "cycle",
+    "pole_bollard",
+    "barrier",
+    "bin",
+    "bench",
+    "chair",
+    "crosswalk"
+  ],
+  "mapping": {},
+  "anchors": [
+    [
+      4.8984375,
+      7.48046875,
+      2.4296875,
+      15.3671875,
+      9.0078125,
+      18.3125
+    ],
+    [
+      21.4375,
+      9.9609375,
+      22.65625,
+      29.328125,
+      12.40625,
+      98.625
+    ],
+    [
+      186.75,
+      11.421875,
+      51.1875,
+      61.84375,
+      161.75,
+      111.4375
+    ]
+  ],
+  "confidence": 0.3,
+  "nms": 0.45,
+  "capabilities": [],
+  "trained_classes": [
+    "person",
+    "vehicle",
+    "cycle",
+    "pole_bollard",
+    "barrier",
+    "bin",
+    "bench",
+    "chair",
+    "crosswalk"
+  ],
+  "validation": "Evaluated on RV1106 over 1,209 validation images. Per-class precision and recall are in docs/MODEL.md.",
+  "source_checkpoint_sha256": "c67c173d8e14ecd805907255fd6170289d8cdeee1e548012584e0c044f407ee3",
+  "head_count": 3,
+  "strides": [
+    8.0,
+    16.0,
+    32.0
+  ],
+  "parameters": 7043902,
+  "activations": [
+    "ReLU"
+  ],
+  "sha256": "cf595f96fbbd1ee6cc0e17edfd35470fb91ecc0c894a86bd2f2cca0f2d8f072e",
+  "compiler": "RKNN Toolkit2 1.6.0",
+  "source_onnx_sha256": "1af26ca0ad1ff2429297df0224acec921e28b647a4a9364cf4ed8735c2441b65",
+  "preprocessing": {
+    "input": "RGB uint8 NHWC",
+    "normalization": "mean [0,0,0], std [255,255,255] in compiled graph",
+    "resize": "OpenCV INTER_LINEAR; native float32 ratio and round",
+    "letterbox_padding": 114,
+    "crop": false
+  },
+  "quantization": {
+    "type": "INT8",
+    "calibration_images": 205,
+    "list_sha256": "04f71a85cf572ae377b78990fff0b683f2d83b7a72a072baf6b2bd67b20e1956",
+    "prepared_images_manifest": "calibration-provenance.json",
+    "evaluation_images_used": false,
+    "selection_sha256": "48e35a4989e33e6f02f6df48ea78c5db5efa71aa1973d98f92628c0211e78a05",
+    "source_selection_verified": true
+  },
+  "export_graph_sha256": "1f199d30273f9d06fc1d50eb4f091a7e7f2d50bbe5822bb2169840a447e528a1",
+  "class_thresholds": {
+    "person": 0.2558806836605072,
+    "vehicle": 0.34380465745925903,
+    "cycle": 0.3172897398471832,
+    "pole_bollard": 0.35921722650527954,
+    "barrier": 0.4380439221858978,
+    "bin": 0.25365740060806274,
+    "bench": 0.21740038692951202,
+    "chair": 0.20062564313411713,
+    "crosswalk": 0.3248436748981476
+  },
+  "threshold_provenance": "Per-class thresholds selected on FP32 validation predictions and kept fixed for the INT8 model.",
+  "camera_preprocessing": "rga-dma",
+  "verify_camera_preprocessing": false
+}

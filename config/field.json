@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "ranging_mode": "advisory",
+  "recording_directory": "/mnt/sdcard/navig8/recordings",
+  "segment_seconds": 15,
+  "queue_mib": 4,
+  "reserve_mib": 100,
+  "max_total_mib": 256,
+  "max_minutes": 90,
+  "video_bitrate_kbps": 1024,
+  "simulation_only": true
+}

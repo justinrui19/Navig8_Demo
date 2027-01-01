@@ -1,0 +1,135 @@
+{
+  "input_size": 640,
+  "seed": 42,
+  "dataset_schema": "instance-bounds-v4-crosswalk-human-instances",
+  "include_train_crops": true,
+  "rule": "Class-balanced sampling including thin objects; 2000 mutations with coverage penalties for required classes, prominent objects and tall visible poles; anchor_t=4",
+  "anchors": [
+    [
+      4.9,
+      7.48,
+      2.43,
+      15.37,
+      9.01,
+      18.31
+    ],
+    [
+      21.43,
+      9.96,
+      22.65,
+      29.33,
+      12.41,
+      98.62
+    ],
+    [
+      186.8,
+      11.42,
+      51.19,
+      61.83,
+      161.73,
+      111.46
+    ]
+  ],
+  "baseline_anchors": [
+    [
+      2.029296875,
+      10.5078125,
+      6.5,
+      6.34765625,
+      2.59375,
+      27.46875
+    ],
+    [
+      7.44921875,
+      20.75,
+      20.515625,
+      15.765625,
+      9.09375,
+      64.1875
+    ],
+    [
+      45.90625,
+      34.90625,
+      29.375,
+      108.8125,
+      131.25,
+      120.6875
+    ]
+  ],
+  "classes": {
+    "person": {
+      "baseline_best_possible_recall": 0.99758,
+      "baseline_mean_best_ratio": 0.64084,
+      "baseline_prominent_shape_coverage": 0.98879,
+      "balanced_best_possible_recall": 0.99697,
+      "balanced_mean_best_ratio": 0.63946,
+      "balanced_prominent_shape_coverage": 0.9858
+    },
+    "vehicle": {
+      "baseline_best_possible_recall": 0.99885,
+      "baseline_mean_best_ratio": 0.65987,
+      "baseline_prominent_shape_coverage": 0.99799,
+      "balanced_best_possible_recall": 0.99987,
+      "balanced_mean_best_ratio": 0.63604,
+      "balanced_prominent_shape_coverage": 0.99938
+    },
+    "cycle": {
+      "baseline_best_possible_recall": 1.0,
+      "baseline_mean_best_ratio": 0.65853,
+      "baseline_prominent_shape_coverage": 1.0,
+      "balanced_best_possible_recall": 1.0,
+      "balanced_mean_best_ratio": 0.68291,
+      "balanced_prominent_shape_coverage": 1.0
+    },
+    "pole_bollard": {
+      "baseline_best_possible_recall": 0.99834,
+      "baseline_mean_best_ratio": 0.63825,
+      "baseline_prominent_shape_coverage": 0.99875,
+      "baseline_tall_pole_shape_coverage": 0.99497,
+      "balanced_best_possible_recall": 0.99466,
+      "balanced_mean_best_ratio": 0.56431,
+      "balanced_prominent_shape_coverage": 0.99772,
+      "balanced_tall_pole_shape_coverage": 0.99068
+    },
+    "barrier": {
+      "baseline_best_possible_recall": 0.99914,
+      "baseline_mean_best_ratio": 0.63154,
+      "baseline_prominent_shape_coverage": 0.99898,
+      "balanced_best_possible_recall": 1.0,
+      "balanced_mean_best_ratio": 0.67497,
+      "balanced_prominent_shape_coverage": 1.0
+    },
+    "bin": {
+      "baseline_best_possible_recall": 1.0,
+      "baseline_mean_best_ratio": 0.64364,
+      "baseline_prominent_shape_coverage": 1.0,
+      "balanced_best_possible_recall": 1.0,
+      "balanced_mean_best_ratio": 0.70062,
+      "balanced_prominent_shape_coverage": 1.0
+    },
+    "bench": {
+      "baseline_best_possible_recall": 0.99376,
+      "baseline_mean_best_ratio": 0.62512,
+      "baseline_prominent_shape_coverage": 0.99847,
+      "balanced_best_possible_recall": 1.0,
+      "balanced_mean_best_ratio": 0.63039,
+      "balanced_prominent_shape_coverage": 1.0
+    },
+    "chair": {
+      "baseline_best_possible_recall": 0.9945,
+      "baseline_mean_best_ratio": 0.63245,
+      "baseline_prominent_shape_coverage": 0.9934,
+      "balanced_best_possible_recall": 0.99822,
+      "balanced_mean_best_ratio": 0.63291,
+      "balanced_prominent_shape_coverage": 0.99741
+    },
+    "crosswalk": {
+      "baseline_best_possible_recall": 0.56637,
+      "baseline_mean_best_ratio": 0.29642,
+      "baseline_prominent_shape_coverage": 0.61246,
+      "balanced_best_possible_recall": 0.99486,
+      "balanced_mean_best_ratio": 0.48312,
+      "balanced_prominent_shape_coverage": 1.0
+    }
+  }
+}
